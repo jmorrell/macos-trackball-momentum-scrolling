@@ -4,7 +4,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jmorrell/macos-trackball-momentum-scrolling/releases/latest"><strong>Download Latest Release (macOS 14+)</strong></a>
+  <a href="https://github.com/jmorrell/macos-trackball-momentum-scrolling/releases/latest/download/TrackballScroll.dmg"><strong>Download TrackballScroll.dmg (macOS 14+)</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/jmorrell/macos-trackball-momentum-scrolling/releases">All Releases</a>
 </p>
 
 Did you move from an Apple Trackpad to a [ZSA Voyager](https://www.zsa.io/voyager) with the Navigator trackball only to feel extremely disappointed with how macOS treats track ball scrolling? Do you miss the silky smooth glide? You're in luck!
@@ -37,7 +39,7 @@ https://github.com/user-attachments/assets/47222f7d-b137-4e5e-8995-797cbd0ea4fd
 
 ### Download from GitHub Releases
 
-1. Download the latest `TrackballScroll-v*.dmg` (or `.zip`) from the [Latest Release](https://github.com/jmorrell/macos-trackball-momentum-scrolling/releases/latest).
+1. Download [TrackballScroll.dmg](https://github.com/jmorrell/macos-trackball-momentum-scrolling/releases/latest/download/TrackballScroll.dmg) (or grab the `.zip` from [Releases](https://github.com/jmorrell/macos-trackball-momentum-scrolling/releases)).
 2. Drag `TrackballScroll.app` into `/Applications` and open it.
 3. Click the menu bar icon and grant **Accessibility** permission in **System Settings → Privacy & Security → Accessibility**.
 
