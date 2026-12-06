@@ -7,6 +7,8 @@ A minimal, native macOS menu bar utility that turns a trackball (built for the [
 
 Hold or toggle any trigger key, roll the ball, and pages will scroll smoooooooothly.
 
+https://github.com/user-attachments/assets/47222f7d-b137-4e5e-8995-797cbd0ea4fd
+
 <p align="center">
   <img src="docs/screenshot.png" width="320" alt="TrackballScroll menu bar panel" />
 </p>
