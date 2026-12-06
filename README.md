@@ -4,6 +4,10 @@ A minimal, native macOS menu bar utility that turns a trackball (built for the [
 
 Hold or toggle any key, modifier, shortcut, or mouse button and roll the ball — pages respond with weighted, continuous 120Hz glide, rubber-band bounce, and instant catch-to-stop.
 
+<p align="center">
+  <img src="docs/screenshot.png" width="320" alt="TrackballScroll menu bar panel" />
+</p>
+
 ## Features
 
 - **Flexible Triggers (Hold or Toggle):** Register multiple triggers at once — standalone modifiers (`Left Shift`, `Right Option`), modifier chords (`L⌃ L⌥`), modified keys (`⇧⌘P`, `⌥G`), plain keys (`G`, `F15`, `Space`), or mouse buttons (`Middle Click`, `Mouse 4/5`).
