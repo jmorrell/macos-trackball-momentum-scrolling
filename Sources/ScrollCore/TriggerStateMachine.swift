@@ -51,6 +51,19 @@ public struct TriggerStateMachine: Sendable {
         !activeTriggers.isEmpty || armedHold != nil
     }
 
+    /// Modifier flags belonging ONLY to currently-active Hold triggers (never Toggle or inactive triggers).
+    /// This keeps e.g. `Left Shift` scrolling vertically while preserving `Cmd + Scroll` / `Ctrl + Scroll` zoom.
+    public func activeHoldModifierStripMask(settings: ScrollSettings) -> UInt64 {
+        var mask: UInt64 = 0
+        for kind in activeTriggers {
+            if let binding = settings.triggers.first(where: { $0.kind == kind }),
+               binding.mode == .hold {
+                mask |= kind.modifierStripMask
+            }
+        }
+        return mask
+    }
+
     public init() {}
 
     public mutating func reset() -> [TriggerAction] {
@@ -91,17 +104,23 @@ public struct TriggerStateMachine: Sendable {
         // Evaluate all modifier-only / modifier-chord triggers.
         for binding in settings.triggers {
             guard case .modifiers(let required) = binding.kind, !required.isEmpty else { continue }
-            let chordDown = matchesExactModifiers(required, flagsRaw: flagsRaw)
+            let alreadyActive = activeTriggers.contains(binding.kind)
 
             switch binding.mode {
             case .hold:
-                if chordDown {
+                // When already scrolling, allow additional modifiers (e.g. pressing Command to zoom)
+                // as long as all required trigger modifiers remain held.
+                let stillHeld = alreadyActive
+                    ? required.allSatisfy { $0.isDown(in: flagsRaw) }
+                    : matchesExactModifiers(required, flagsRaw: flagsRaw)
+                if stillHeld {
                     activeTriggers.insert(binding.kind)
                 } else {
                     activeTriggers.remove(binding.kind)
                 }
 
             case .toggle:
+                let chordDown = matchesExactModifiers(required, flagsRaw: flagsRaw)
                 if chordDown && !latchedModifierToggles.contains(binding.kind) {
                     latchedModifierToggles.insert(binding.kind)
                     if activeTriggers.contains(binding.kind) {

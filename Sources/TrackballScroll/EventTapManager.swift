@@ -371,7 +371,7 @@ final class EventTapManager: @unchecked Sendable {
         }
 
         var shouldConsume = false
-        let stripMask = settings.triggerModifierStripMask
+        let stripMask = triggerMachine.activeHoldModifierStripMask(settings: settings)
 
         for action in actions {
             switch action {
@@ -543,7 +543,8 @@ final class EventTapManager: @unchecked Sendable {
         let settings = sharedConfig.withLock { $0.settings }
         let now = CACurrentMediaTime()
         let emissions = physics.tick(at: now, settings: settings)
-        emitAll(emissions, stripModifierMask: settings.triggerModifierStripMask)
+        let stripMask = triggerMachine.activeHoldModifierStripMask(settings: settings)
+        emitAll(emissions, stripModifierMask: stripMask)
 
         if !physics.needsTimer {
             stopPhysicsTimerOnWorker()
@@ -578,8 +579,7 @@ final class EventTapManager: @unchecked Sendable {
     private func resetActiveStateOnWorker() {
         _ = triggerMachine.reset()
         let emissions = physics.cancelAll()
-        let settings = sharedConfig.withLock { $0.settings }
-        emitAll(emissions, stripModifierMask: settings.triggerModifierStripMask)
+        emitAll(emissions, stripModifierMask: 0)
         unlockCursorOnWorker()
         stopPhysicsTimerOnWorker()
         publishCurrentStatusOnWorker()

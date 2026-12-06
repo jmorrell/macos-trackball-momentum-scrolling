@@ -342,10 +342,6 @@ public struct ScrollSettings: Codable, Equatable, Sendable {
         let minFriction = 1.35
         return maxFriction * pow(minFriction / maxFriction, clamped)
     }
-
-    public var triggerModifierStripMask: UInt64 {
-        triggers.reduce(0) { $0 | $1.kind.modifierStripMask }
-    }
 }
 
 public enum SettingsStore {

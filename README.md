@@ -16,7 +16,7 @@ Hold or toggle any key, modifier, shortcut, or mouse button and roll the ball �
 
 - **Flexible Triggers (Hold or Toggle):** Register multiple triggers at once — standalone modifiers (`Left Shift`, `Right Option`), modifier chords (`L⌃ L⌥`), modified keys (`⇧⌘P`, `⌥G`), plain keys (`G`, `F15`, `Space`), or mouse buttons (`Middle Click`, `Mouse 4/5`).
 - **Transparent Tap-Through:** Regular typing keys bound in Hold mode (like `G`) still type normally on quick taps and fast touch-typing rollover (`g` → `o`), while holding + rolling scrolls.
-- **Modifier-Safe Scrolling:** Strips trigger modifier flags from synthetic scroll events so holding `Shift` scrolls vertically instead of horizontally and `Command` doesn't zoom.
+- **Modifier-Friendly Scrolling:** Only strips the modifier currently being *held* as a scroll trigger (e.g., holding `Left Shift` still scrolls vertically instead of horizontally), while passing through other modifiers so `⌘ + Scroll` / Accessibility Zoom works natively.
 - **Magic Trackpad Physics:**
   - **120Hz critically damped direct smoothing** turns uneven thumb rolls into fluid motion with 100% pixel conservation and instant direction reversal
   - **Continuous exponential glide** (identical feel on 60Hz and 120Hz ProMotion displays) with native macOS `scrollPhase` / `momentumPhase` events

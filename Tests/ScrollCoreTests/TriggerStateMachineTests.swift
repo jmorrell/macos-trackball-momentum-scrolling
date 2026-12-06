@@ -183,4 +183,36 @@ struct TriggerStateMachineTests {
         #expect(down2 == [.exitScrollMode, .consumeEvent])
         #expect(!machine.isScrollActive)
     }
+
+    @Test("Only active Hold trigger modifiers are stripped so Cmd+Scroll zoom works with G, Toggle ⇧⌘P, or Left Shift+Cmd")
+    func activeHoldModifierStrippingPreservesZoom() {
+        var machine = TriggerStateMachine()
+        var settings = ScrollSettings.defaults
+        settings.triggers = [
+            TriggerBinding(kind: .key(keyCode: 0x05), mode: .hold),                              // G (Hold)
+            TriggerBinding(kind: .key(keyCode: 0x23, modifiers: [.shift, .command]), mode: .toggle), // ⇧⌘P (Toggle)
+            TriggerBinding(kind: .modifiers([.leftShift]), mode: .hold)                          // Left Shift (Hold)
+        ]
+
+        // 1. Toggle ⇧⌘P ON -> must NOT strip Command or Shift while scrolling in Toggle mode!
+        let comboFlags = ModifierFlag.shift.cgFlagMaskRaw | ModifierFlag.command.cgFlagMaskRaw
+        _ = machine.handleKeyDown(keyCode: 0x23, flagsRaw: comboFlags, isAutoRepeat: false, at: 1.0, settings: settings)
+        #expect(machine.isScrollActive)
+        #expect(machine.activeHoldModifierStripMask(settings: settings) == 0)
+
+        // Toggle ⇧⌘P OFF
+        _ = machine.handleKeyDown(keyCode: 0x23, flagsRaw: comboFlags, isAutoRepeat: false, at: 1.2, settings: settings)
+        #expect(!machine.isScrollActive)
+
+        // 2. Hold Left Shift, then also press Command (for Cmd+Scroll zoom) -> stays active, strips ONLY Shift!
+        let leftShiftFlags = ModifierTrigger.leftShift.cgFlagMaskRaw | (ModifierTrigger.leftShift.deviceSideMaskRaw ?? 0)
+        _ = machine.handleFlagsChanged(keyCode: 0x38, flagsRaw: leftShiftFlags, settings: settings)
+        #expect(machine.isScrollActive)
+        #expect(machine.activeHoldModifierStripMask(settings: settings) == ModifierFlag.shift.cgFlagMaskRaw)
+
+        let leftShiftPlusCmd = leftShiftFlags | ModifierFlag.command.cgFlagMaskRaw
+        _ = machine.handleFlagsChanged(keyCode: 0x37, flagsRaw: leftShiftPlusCmd, settings: settings)
+        #expect(machine.isScrollActive)
+        #expect(machine.activeHoldModifierStripMask(settings: settings) == ModifierFlag.shift.cgFlagMaskRaw)
+    }
 }
