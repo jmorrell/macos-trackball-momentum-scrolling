@@ -208,12 +208,12 @@ struct TriggerStateMachineTests {
         let leftShiftFlags = ModifierTrigger.leftShift.cgFlagMaskRaw | (ModifierTrigger.leftShift.deviceSideMaskRaw ?? 0)
         _ = machine.handleFlagsChanged(keyCode: 0x38, flagsRaw: leftShiftFlags, settings: settings)
         #expect(machine.isScrollActive)
-        #expect(machine.activeHoldModifierStripMask(settings: settings) == ModifierFlag.shift.cgFlagMaskRaw)
+        #expect(machine.activeHoldModifierStripMask(settings: settings) == ModifierFlag.shift.cgFullStripMaskRaw)
 
         let leftShiftPlusCmd = leftShiftFlags | ModifierFlag.command.cgFlagMaskRaw
         _ = machine.handleFlagsChanged(keyCode: 0x37, flagsRaw: leftShiftPlusCmd, settings: settings)
         #expect(machine.isScrollActive)
-        #expect(machine.activeHoldModifierStripMask(settings: settings) == ModifierFlag.shift.cgFlagMaskRaw)
+        #expect(machine.activeHoldModifierStripMask(settings: settings) == ModifierFlag.shift.cgFullStripMaskRaw)
 
         // Release both
         _ = machine.handleFlagsChanged(keyCode: 0x38, flagsRaw: ModifierFlag.command.cgFlagMaskRaw, settings: settings)
@@ -227,6 +227,6 @@ struct TriggerStateMachineTests {
 
         _ = machine.handleFlagsChanged(keyCode: 0x38, flagsRaw: ctrlFlags | leftShiftFlags, settings: settings)
         #expect(machine.isScrollActive)
-        #expect(machine.activeHoldModifierStripMask(settings: settings) == ModifierFlag.shift.cgFlagMaskRaw)
+        #expect(machine.activeHoldModifierStripMask(settings: settings) == ModifierFlag.shift.cgFullStripMaskRaw)
     }
 }

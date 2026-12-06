@@ -39,6 +39,18 @@ public enum ModifierFlag: String, Codable, Equatable, Hashable, CaseIterable, Se
         }
     }
 
+    /// Family flag PLUS device-dependent left/right side bits (`NX_DEVICE*KEYMASK`),
+    /// so stripping a modifier leaves zero residual side bits on synthetic CGEvents.
+    public var cgFullStripMaskRaw: UInt64 {
+        switch self {
+        case .fn: return 0x800000
+        case .control: return 0x40000 | 0x0001 | 0x2000
+        case .option: return 0x80000 | 0x0020 | 0x0040
+        case .shift: return 0x20000 | 0x0002 | 0x0004
+        case .command: return 0x100000 | 0x0008 | 0x0010
+        }
+    }
+
     public static func canonical(_ flags: [ModifierFlag]) -> [ModifierFlag] {
         Array(Set(flags)).sorted { $0.sortOrder < $1.sortOrder }
     }
@@ -101,9 +113,9 @@ public enum TriggerKind: Codable, Equatable, Hashable, Sendable {
     public var modifierStripMask: UInt64 {
         switch self {
         case .modifiers(let mods):
-            return mods.reduce(0) { $0 | $1.cgFlagMaskRaw }
+            return mods.reduce(0) { $0 | $1.modifierFlag.cgFullStripMaskRaw }
         case .key(_, let mods), .mouseButton(_, let mods):
-            return mods.reduce(0) { $0 | $1.cgFlagMaskRaw }
+            return mods.reduce(0) { $0 | $1.cgFullStripMaskRaw }
         }
     }
 
