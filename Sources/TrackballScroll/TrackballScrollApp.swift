@@ -128,9 +128,9 @@ final class TrackballScrollAppDelegate: NSObject, NSApplicationDelegate {
             .store(in: &cancellables)
 
         state.$isRecordingTrigger
-            .combineLatest(state.$recordingHeldModifiers)
+            .combineLatest(state.$recordingHeldModifiers, state.$updateState)
             .receive(on: RunLoop.main)
-            .sink { [weak self] _, _ in
+            .sink { [weak self] _, _, _ in
                 self?.resizePanelIfVisible()
             }
             .store(in: &cancellables)

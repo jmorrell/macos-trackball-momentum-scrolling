@@ -17,6 +17,10 @@ struct MenuBarPopoverView: View {
                     accessibilityBanner
                 }
 
+                if appState.updateState != .idle {
+                    updateBanner
+                }
+
                 triggersSection
                 Divider().opacity(0.5)
                 slidersSection
@@ -99,6 +103,96 @@ struct MenuBarPopoverView: View {
         }
         .padding(10)
         .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+    }
+
+    // MARK: - Update Banner (only shown when a newer release exists)
+
+    @ViewBuilder
+    private var updateBanner: some View {
+        switch appState.updateState {
+        case .idle:
+            EmptyView()
+
+        case .available(let candidate):
+            HStack(spacing: 8) {
+                Text("\(candidate.tagName) available")
+                    .font(.system(size: 11.5, weight: .medium))
+                    .lineLimit(1)
+
+                Spacer()
+
+                Button("Changelog") {
+                    appState.openReleaseChangelog()
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 11.5))
+                .foregroundStyle(.secondary)
+
+                Button("Update") {
+                    appState.installAvailableUpdate()
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.mini)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+
+        case .downloading(let candidate, let progress):
+            VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    Text("Downloading \(candidate.tagName)…")
+                        .font(.system(size: 11.5, weight: .medium))
+                    Spacer()
+                    Text("\(Int((progress * 100).rounded()))%")
+                        .font(.system(size: 11).monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                ProgressView(value: progress)
+                    .progressViewStyle(.linear)
+                    .controlSize(.mini)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
+
+        case .installing:
+            HStack(spacing: 8) {
+                ProgressView()
+                    .controlSize(.mini)
+                Text("Verifying & installing…")
+                    .font(.system(size: 11.5, weight: .medium))
+                Spacer()
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(Color.accentColor.opacity(0.10), in: RoundedRectangle(cornerRadius: 8))
+
+        case .failed(_, let message):
+            VStack(alignment: .leading, spacing: 6) {
+                Text(message)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 10) {
+                    Button("Retry") {
+                        appState.installAvailableUpdate()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.mini)
+
+                    Button("Open Release") {
+                        appState.openReleaseChangelog()
+                    }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 11.5))
+                    .foregroundStyle(Color.accentColor)
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        }
     }
 
     // MARK: - Triggers

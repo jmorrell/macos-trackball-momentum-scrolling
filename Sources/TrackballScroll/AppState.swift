@@ -19,9 +19,12 @@ final class AppState: ObservableObject {
     @Published var recordingHeldModifiers: [ModifierTrigger] = []
     @Published var launchAtLogin: Bool = false
     @Published var launchAtLoginError: String?
+    @Published var updateState: UpdateState = .idle
 
     private let eventTapManager: EventTapManager
+    private let updateManager = UpdateManager()
     private var trustPollTimer: Timer?
+    private var updateCancellable: AnyCancellable?
 
     init() {
         let loaded = SettingsStore.load()
@@ -46,6 +49,24 @@ final class AppState: ObservableObject {
         refreshLaunchAtLoginStatus()
         checkAccessibilityAndStart(prompt: true)
         startTrustPolling()
+
+        updateCancellable = updateManager.$state
+            .sink { [weak self] newState in
+                self?.updateState = newState
+            }
+        updateManager.startPeriodicChecks()
+    }
+
+    func installAvailableUpdate() {
+        guard let candidate = updateState.candidate else { return }
+        updateManager.installUpdate(candidate) { [weak self] in
+            self?.shutdown()
+        }
+    }
+
+    func openReleaseChangelog() {
+        guard let candidate = updateState.candidate else { return }
+        updateManager.openChangelog(for: candidate)
     }
 
     func checkAccessibilityAndStart(prompt: Bool = false) {
@@ -114,6 +135,7 @@ final class AppState: ObservableObject {
     func shutdown() {
         trustPollTimer?.invalidate()
         trustPollTimer = nil
+        updateManager.stopPeriodicChecks()
         eventTapManager.forceSafetyUnlock()
         eventTapManager.stop()
     }
