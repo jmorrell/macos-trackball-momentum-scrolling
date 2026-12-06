@@ -3,7 +3,9 @@
   <h1 align="center">TrackballScroll</h1>
 </p>
 
-A minimal, native macOS menu bar utility that turns a trackball (built for the [ZSA Voyager](https://www.zsa.io/voyager) with the Navigator trackball but works with any trackball or mouse) into an **Apple Magic Trackpad–style momentum scroller**.
+Did you move from an Apple Trackpad to a [ZSA Voyager](https://www.zsa.io/voyager) with the Navigator trackball only to feel extremely disappointed with how macOS treats track ball scrolling? Do you miss the silky smooth glide? You're in luck!
+
+This is a minimal, native macOS menu bar utility that turns a trackball (built for the [ZSA Voyager](https://www.zsa.io/voyager) with the Navigator trackball but works with any trackball or mouse) into an **Apple Magic Trackpad–style momentum scroller**.
 
 Hold or toggle any trigger key, roll the ball, and pages will scroll smoooooooothly.
 
