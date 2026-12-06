@@ -1,4 +1,8 @@
-# TrackballScroll
+<p align="center">
+  <img src="Resources/AppIcon.png" width="112" alt="TrackballScroll app icon" />
+</p>
+
+<h1 align="center">TrackballScroll</h1>
 
 A minimal, native macOS menu bar utility that turns a trackball (built for the [ZSA Voyager](https://www.zsa.io/voyager) with the Navigator trackball, and works with any trackball or mouse) into an **Apple Magic Trackpad–style momentum scroller**.
 
