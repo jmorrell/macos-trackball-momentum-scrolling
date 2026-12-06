@@ -40,11 +40,15 @@ jobs:
 
       - name: Import Developer ID certificate (optional)
         id: cert
-        if: ${{ secrets.MACOS_CERT_P12 != '' && secrets.MACOS_CERT_PASSWORD != '' }}
         env:
           MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
           MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
         run: |
+          if [[ -z "${MACOS_CERT_P12}" || -z "${MACOS_CERT_PASSWORD}" ]]; then
+            echo "No Developer ID certificate secrets configured; falling back to ad-hoc signing."
+            exit 0
+          fi
+
           KEYCHAIN_PATH="$RUNNER_TEMP/build.keychain-db"
           KEYCHAIN_PASSWORD="$(openssl rand -hex 16)"
 
@@ -78,13 +82,18 @@ jobs:
         run: ./scripts/package-release.sh "${{ steps.version.outputs.clean }}"
 
       - name: Notarize and staple (optional)
-        if: ${{ steps.cert.outputs.identity != '' && secrets.APPLE_ID != '' && secrets.APPLE_TEAM_ID != '' && secrets.APPLE_APP_SPECIFIC_PASSWORD != '' }}
+        if: ${{ steps.cert.outputs.identity != '' }}
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           VERSION: ${{ steps.version.outputs.clean }}
         run: |
+          if [[ -z "${APPLE_ID}" || -z "${APPLE_TEAM_ID}" || -z "${APPLE_APP_SPECIFIC_PASSWORD}" ]]; then
+            echo "Notarization secrets not fully configured; skipping notarization."
+            exit 0
+          fi
+
           xcrun notarytool submit "build/TrackballScroll-v${VERSION}.zip" \
             --apple-id "$APPLE_ID" \
             --team-id "$APPLE_TEAM_ID" \
