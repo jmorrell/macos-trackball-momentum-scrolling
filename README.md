@@ -3,6 +3,10 @@
   <h1 align="center">TrackballScroll</h1>
 </p>
 
+<p align="center">
+  <a href="https://github.com/jmorrell/macos-trackball-momentum-scrolling/releases/latest"><strong>Download Latest Release (macOS 14+)</strong></a>
+</p>
+
 Did you move from an Apple Trackpad to a [ZSA Voyager](https://www.zsa.io/voyager) with the Navigator trackball only to feel extremely disappointed with how macOS treats track ball scrolling? Do you miss the silky smooth glide? You're in luck!
 
 This is a minimal, native macOS menu bar utility that turns a trackball (built for the [ZSA Voyager](https://www.zsa.io/voyager) with the Navigator trackball but works with any trackball or mouse) into an **Apple Magic Trackpad–style momentum scroller**.
@@ -33,7 +37,7 @@ https://github.com/user-attachments/assets/47222f7d-b137-4e5e-8995-797cbd0ea4fd
 
 ### Download from GitHub Releases
 
-1. Download the latest `TrackballScroll-v*.dmg` (or `.zip`) from [Releases](https://github.com/jmorrell/macos-trackball-momentum-scrolling/releases).
+1. Download the latest `TrackballScroll-v*.dmg` (or `.zip`) from the [Latest Release](https://github.com/jmorrell/macos-trackball-momentum-scrolling/releases/latest).
 2. Drag `TrackballScroll.app` into `/Applications` and open it.
 3. Click the menu bar icon and grant **Accessibility** permission in **System Settings → Privacy & Security → Accessibility**.
 
