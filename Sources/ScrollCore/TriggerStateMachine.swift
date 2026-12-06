@@ -104,16 +104,15 @@ public struct TriggerStateMachine: Sendable {
         // Evaluate all modifier-only / modifier-chord triggers.
         for binding in settings.triggers {
             guard case .modifiers(let required) = binding.kind, !required.isEmpty else { continue }
-            let alreadyActive = activeTriggers.contains(binding.kind)
 
             switch binding.mode {
             case .hold:
-                // When already scrolling, allow additional modifiers (e.g. pressing Command to zoom)
-                // as long as all required trigger modifiers remain held.
-                let stillHeld = alreadyActive
-                    ? required.allSatisfy { $0.isDown(in: flagsRaw) }
-                    : matchesExactModifiers(required, flagsRaw: flagsRaw)
-                if stillHeld {
+                // Allow additional modifiers (e.g. holding Control or Command before or after Left Shift
+                // for macOS Accessibility Zoom) as long as all required trigger modifiers are held.
+                let allRequiredHeld = required.allSatisfy { mod in
+                    heldModifiers.contains(mod) && mod.isDown(in: flagsRaw)
+                }
+                if allRequiredHeld {
                     activeTriggers.insert(binding.kind)
                 } else {
                     activeTriggers.remove(binding.kind)

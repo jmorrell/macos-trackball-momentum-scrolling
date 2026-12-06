@@ -214,5 +214,19 @@ struct TriggerStateMachineTests {
         _ = machine.handleFlagsChanged(keyCode: 0x37, flagsRaw: leftShiftPlusCmd, settings: settings)
         #expect(machine.isScrollActive)
         #expect(machine.activeHoldModifierStripMask(settings: settings) == ModifierFlag.shift.cgFlagMaskRaw)
+
+        // Release both
+        _ = machine.handleFlagsChanged(keyCode: 0x38, flagsRaw: ModifierFlag.command.cgFlagMaskRaw, settings: settings)
+        _ = machine.handleFlagsChanged(keyCode: 0x37, flagsRaw: 0, settings: settings)
+        #expect(!machine.isScrollActive)
+
+        // 3. Hold Control FIRST, then Left Shift SECOND (Ctrl+Shift+Scroll zoom) -> activates & strips ONLY Shift!
+        let ctrlFlags = ModifierTrigger.leftControl.cgFlagMaskRaw | (ModifierTrigger.leftControl.deviceSideMaskRaw ?? 0)
+        _ = machine.handleFlagsChanged(keyCode: 0x3B, flagsRaw: ctrlFlags, settings: settings)
+        #expect(!machine.isScrollActive)
+
+        _ = machine.handleFlagsChanged(keyCode: 0x38, flagsRaw: ctrlFlags | leftShiftFlags, settings: settings)
+        #expect(machine.isScrollActive)
+        #expect(machine.activeHoldModifierStripMask(settings: settings) == ModifierFlag.shift.cgFlagMaskRaw)
     }
 }

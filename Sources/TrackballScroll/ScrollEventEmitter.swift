@@ -57,14 +57,15 @@ final class ScrollEventEmitter: @unchecked Sendable {
         event.setIntegerValueField(.scrollWheelEventScrollPhase, value: emission.scrollPhase.rawValue)
         event.setIntegerValueField(.scrollWheelEventMomentumPhase, value: emission.momentumPhase.rawValue)
 
-        // Strip trigger modifier bits (e.g. Shift / Command / Option / Control) so macOS apps
-        // don't reinterpret vertical scrolling as horizontal scroll or pinch-zoom.
-        if stripModifierMask != 0 {
-            let cleanedRaw = event.flags.rawValue & ~stripModifierMask
-            event.flags = CGEventFlags(rawValue: cleanedRaw)
-        }
+        // Propagate live hardware modifier flags (e.g. Control / Command for macOS Accessibility Zoom),
+        // stripping only the currently-held Hold trigger's own modifier (e.g. Shift).
+        let liveFlagsRaw = CGEventSource.flagsState(.hidSystemState).rawValue
+        let cleanedRaw = liveFlagsRaw & ~stripModifierMask
+        event.flags = CGEventFlags(rawValue: cleanedRaw)
 
-        event.post(tap: .cgSessionEventTap)
+        // Post at `.cghidEventTap` so macOS system-level handlers (like Accessibility Control/Command+Scroll Zoom)
+        // receive the scroll events just like hardware Magic Trackpad gestures.
+        event.post(tap: .cghidEventTap)
     }
 
     func replayKeyTap(keyCode: UInt16, flagsRaw: UInt64) {
