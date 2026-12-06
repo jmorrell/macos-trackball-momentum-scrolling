@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Resolve version
         id: version
@@ -114,12 +116,38 @@ jobs:
             shasum -a 256 "TrackballScroll.dmg" "TrackballScroll-v${VERSION}.zip" > SHA256SUMS.txt
           )
 
+      - name: Generate changelog from commits
+        env:
+          CURRENT_TAG: ${{ steps.version.outputs.tag }}
+          REPO: ${{ github.repository }}
+        run: |
+          PREV_TAG="$(git tag --merged HEAD --list 'v*' --sort=-v:refname | grep -v "^${CURRENT_TAG}$" | head -n 1 || true)"
+
+          {
+            echo "## What's Changed"
+            echo ""
+            if [[ -n "$PREV_TAG" ]]; then
+              COMMITS="$(git log --no-merges --pretty=format:"- %s (%h)" "${PREV_TAG}..HEAD")"
+              if [[ -n "$COMMITS" ]]; then
+                echo "$COMMITS"
+              else
+                echo "- No code changes since ${PREV_TAG}."
+              fi
+              echo ""
+              echo "**Full Changelog**: https://github.com/${REPO}/compare/${PREV_TAG}...${CURRENT_TAG}"
+            else
+              git log --no-merges --pretty=format:"- %s (%h)" HEAD
+            fi
+          } > build/RELEASE_NOTES.md
+
+          cat build/RELEASE_NOTES.md
+
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: TrackballScroll ${{ steps.version.outputs.tag }}
-          generate_release_notes: true
+          body_path: build/RELEASE_NOTES.md
           files: |
             build/TrackballScroll.dmg
             build/TrackballScroll-v${{ steps.version.outputs.clean }}.zip
