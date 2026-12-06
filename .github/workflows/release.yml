@@ -87,6 +87,7 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          CODESIGN_IDENTITY: ${{ steps.cert.outputs.identity }}
           VERSION: ${{ steps.version.outputs.clean }}
         run: |
           if [[ -z "${APPLE_ID}" || -z "${APPLE_TEAM_ID}" || -z "${APPLE_APP_SPECIFIC_PASSWORD}" ]]; then
@@ -94,23 +95,20 @@ jobs:
             exit 0
           fi
 
-          xcrun notarytool submit "build/TrackballScroll-v${VERSION}.zip" \
-            --apple-id "$APPLE_ID" \
-            --team-id "$APPLE_TEAM_ID" \
-            --password "$APPLE_APP_SPECIFIC_PASSWORD" \
-            --wait
-          xcrun stapler staple "build/TrackballScroll.app"
-
-          # Re-package with the stapled .app and staple the .dmg as well
-          ./scripts/package-release.sh "${VERSION}"
+          # Sign the .dmg and submit once (notarizes both the .dmg and TrackballScroll.app inside it)
+          codesign --force --timestamp --sign "$CODESIGN_IDENTITY" "build/TrackballScroll-v${VERSION}.dmg"
           xcrun notarytool submit "build/TrackballScroll-v${VERSION}.dmg" \
             --apple-id "$APPLE_ID" \
             --team-id "$APPLE_TEAM_ID" \
             --password "$APPLE_APP_SPECIFIC_PASSWORD" \
             --wait
-          xcrun stapler staple "build/TrackballScroll-v${VERSION}.dmg"
 
-          # Refresh SHA256SUMS.txt after stapling
+          # Staple both the .dmg and .app, then refresh the .zip and checksums
+          xcrun stapler staple "build/TrackballScroll-v${VERSION}.dmg"
+          xcrun stapler staple "build/TrackballScroll.app"
+          rm -f "build/TrackballScroll-v${VERSION}.zip"
+          ditto -c -k --sequesterRsrc --keepParent "build/TrackballScroll.app" "build/TrackballScroll-v${VERSION}.zip"
+
           (
             cd build
             shasum -a 256 "TrackballScroll-v${VERSION}.dmg" "TrackballScroll-v${VERSION}.zip" > SHA256SUMS.txt
