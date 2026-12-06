@@ -176,8 +176,10 @@ public struct TriggerStateMachine: Sendable {
             let reqMods = candidate.kind.comboModifiers
             let thisActive = activeTriggers.contains(candidate.kind) || armedHold?.kind == candidate.kind
             if reqMods.isEmpty {
-                let shortcutMask: UInt64 = 0x100000 | 0x40000 | 0x80000
-                return thisActive || (flagsRaw & shortcutMask) == 0
+                // Plain key triggers pass through whenever any modifier (Cmd/Ctrl/Opt/Shift) is held
+                // so shortcuts (Cmd+G) and uppercase letters (Shift+G) always type normally.
+                let anyModifierMask: UInt64 = 0x100000 | 0x40000 | 0x80000 | 0x20000
+                return thisActive || (flagsRaw & anyModifierMask) == 0
             } else {
                 return thisActive || matchesSideAgnosticModifiers(reqMods, flagsRaw: flagsRaw)
             }

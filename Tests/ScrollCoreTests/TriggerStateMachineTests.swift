@@ -229,4 +229,31 @@ struct TriggerStateMachineTests {
         #expect(machine.isScrollActive)
         #expect(machine.activeHoldModifierStripMask(settings: settings) == ModifierFlag.shift.cgFullStripMaskRaw)
     }
+
+    @Test("Typing capital 'G' (Left Shift + G or Right Shift + G) passes through even when both Left Shift and G are triggers")
+    func capitalGPassesThroughWithBothTriggers() {
+        var machine = TriggerStateMachine()
+        var settings = ScrollSettings.defaults
+        settings.triggers = [
+            TriggerBinding(kind: .modifiers([.leftShift]), mode: .hold),
+            TriggerBinding(kind: .key(keyCode: 0x05), mode: .hold) // G
+        ]
+
+        // 1. Left Shift + G -> G must pass through immediately!
+        let leftShiftFlags = ModifierTrigger.leftShift.cgFlagMaskRaw | (ModifierTrigger.leftShift.deviceSideMaskRaw ?? 0)
+        _ = machine.handleFlagsChanged(keyCode: 0x38, flagsRaw: leftShiftFlags, settings: settings)
+        let gDownLeft = machine.handleKeyDown(keyCode: 0x05, flagsRaw: leftShiftFlags, isAutoRepeat: false, at: 1.0, settings: settings)
+        #expect(gDownLeft == [.passThrough])
+        let gUpLeft = machine.handleKeyUp(keyCode: 0x05, at: 1.05, settings: settings)
+        #expect(gUpLeft == [.passThrough])
+        _ = machine.handleFlagsChanged(keyCode: 0x38, flagsRaw: 0, settings: settings)
+
+        // 2. Right Shift + G -> G must pass through immediately!
+        let rightShiftFlags = ModifierTrigger.rightShift.cgFlagMaskRaw | (ModifierTrigger.rightShift.deviceSideMaskRaw ?? 0)
+        _ = machine.handleFlagsChanged(keyCode: 0x3C, flagsRaw: rightShiftFlags, settings: settings)
+        let gDownRight = machine.handleKeyDown(keyCode: 0x05, flagsRaw: rightShiftFlags, isAutoRepeat: false, at: 2.0, settings: settings)
+        #expect(gDownRight == [.passThrough])
+        let gUpRight = machine.handleKeyUp(keyCode: 0x05, at: 2.05, settings: settings)
+        #expect(gUpRight == [.passThrough])
+    }
 }
