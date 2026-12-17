@@ -90,4 +90,19 @@ struct UpdateCoreTests {
         #expect(ReleaseParser.expectedSHA256(forFilename: "TrackballScroll-v1.2.0.zip", in: text) == validHash)
         #expect(ReleaseParser.expectedSHA256(forFilename: "missing.zip", in: text) == nil)
     }
+
+    @Test("SettingsStore checkForUpdates defaults to true and persists changes")
+    func checkForUpdatesPreferencePersistence() throws {
+        let suiteName = "com.jmorrell.TrackballScroll.tests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        #expect(SettingsStore.loadCheckForUpdates(from: defaults) == true)
+
+        SettingsStore.saveCheckForUpdates(false, to: defaults)
+        #expect(SettingsStore.loadCheckForUpdates(from: defaults) == false)
+
+        SettingsStore.saveCheckForUpdates(true, to: defaults)
+        #expect(SettingsStore.loadCheckForUpdates(from: defaults) == true)
+    }
 }

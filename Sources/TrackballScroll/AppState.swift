@@ -19,6 +19,7 @@ final class AppState: ObservableObject {
     @Published var recordingHeldModifiers: [ModifierTrigger] = []
     @Published var launchAtLogin: Bool = false
     @Published var launchAtLoginError: String?
+    @Published var checkForUpdates: Bool
     @Published var updateState: UpdateState = .idle
 
     private let eventTapManager: EventTapManager
@@ -29,6 +30,7 @@ final class AppState: ObservableObject {
     init() {
         let loaded = SettingsStore.load()
         self.settings = loaded
+        self.checkForUpdates = SettingsStore.loadCheckForUpdates()
         self.eventTapManager = EventTapManager(initialSettings: loaded)
 
         self.eventTapManager.onStatusChange = { [weak self] status in
@@ -54,7 +56,19 @@ final class AppState: ObservableObject {
             .sink { [weak self] newState in
                 self?.updateState = newState
             }
-        updateManager.startPeriodicChecks()
+        if checkForUpdates {
+            updateManager.startPeriodicChecks()
+        }
+    }
+
+    func setCheckForUpdates(_ enabled: Bool) {
+        checkForUpdates = enabled
+        SettingsStore.saveCheckForUpdates(enabled)
+        if enabled {
+            updateManager.startPeriodicChecks(initialDelay: .zero)
+        } else {
+            updateManager.stopPeriodicChecks(clearAvailableState: true)
+        }
     }
 
     func installAvailableUpdate() {

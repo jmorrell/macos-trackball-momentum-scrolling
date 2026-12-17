@@ -371,6 +371,13 @@ struct MenuBarPopoverView: View {
                     .foregroundStyle(.orange)
             }
 
+            Toggle("Check for Updates", isOn: Binding(
+                get: { appState.checkForUpdates },
+                set: { appState.setCheckForUpdates($0) }
+            ))
+            .font(.system(size: 12))
+            .toggleStyle(.checkbox)
+
             HStack {
                 Toggle("Launch at Login", isOn: Binding(
                     get: { appState.launchAtLogin },

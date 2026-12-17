@@ -359,6 +359,7 @@ public struct ScrollSettings: Codable, Equatable, Sendable {
 public enum SettingsStore {
     private static let keyV4 = "com.jmorrell.TrackballScroll.settings.v4"
     private static let keyV3 = "com.jmorrell.TrackballScroll.settings.v3"
+    public static let checkForUpdatesKey = "com.jmorrell.TrackballScroll.checkForUpdates"
 
     public static func load(from defaults: UserDefaults = .standard) -> ScrollSettings {
         if let data = defaults.data(forKey: keyV4),
@@ -379,6 +380,17 @@ public enum SettingsStore {
         if let data = try? JSONEncoder().encode(settings) {
             defaults.set(data, forKey: keyV4)
         }
+    }
+
+    public static func loadCheckForUpdates(from defaults: UserDefaults = .standard) -> Bool {
+        guard defaults.object(forKey: checkForUpdatesKey) != nil else {
+            return true
+        }
+        return defaults.bool(forKey: checkForUpdatesKey)
+    }
+
+    public static func saveCheckForUpdates(_ enabled: Bool, to defaults: UserDefaults = .standard) {
+        defaults.set(enabled, forKey: checkForUpdatesKey)
     }
 
     private struct LegacyV3: Decodable {

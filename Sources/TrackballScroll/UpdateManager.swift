@@ -37,8 +37,10 @@ final class UpdateManager: ObservableObject {
     private nonisolated static let expectedBundleID = "com.jmorrell.TrackballScroll"
     private static let checkInterval: TimeInterval = 24 * 60 * 60
 
+    private var isAutomaticChecksEnabled = false
     private var periodicTimer: Timer?
     private var initialCheckTask: Task<Void, Never>?
+    private var activeCheckTask: Task<Void, Never>?
     private var installTask: Task<Void, Never>?
 
     let currentVersion: SemanticVersion
@@ -48,31 +50,52 @@ final class UpdateManager: ObservableObject {
         self.currentVersion = SemanticVersion(string: rawVersion) ?? SemanticVersion(major: 1, minor: 0, patch: 0)
     }
 
-    func startPeriodicChecks() {
+    func startPeriodicChecks(initialDelay: Duration = .seconds(5)) {
         stopPeriodicChecks()
+        isAutomaticChecksEnabled = true
 
-        // Slight delay so app startup is instantaneous.
+        // Slight delay on launch so app startup is instantaneous.
         initialCheckTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(5))
+            if initialDelay > .zero {
+                try? await Task.sleep(for: initialDelay)
+            }
             guard !Task.isCancelled else { return }
             await self?.checkForUpdates()
         }
 
         periodicTimer = Timer.scheduledTimer(withTimeInterval: Self.checkInterval, repeats: true) { [weak self] _ in
             Task { @MainActor [weak self] in
-                await self?.checkForUpdates()
+                guard let self, self.isAutomaticChecksEnabled else { return }
+                self.activeCheckTask?.cancel()
+                self.activeCheckTask = Task { [weak self] in
+                    await self?.checkForUpdates()
+                }
             }
         }
     }
 
-    func stopPeriodicChecks() {
+    func stopPeriodicChecks(clearAvailableState: Bool = false) {
+        isAutomaticChecksEnabled = false
         initialCheckTask?.cancel()
         initialCheckTask = nil
+        activeCheckTask?.cancel()
+        activeCheckTask = nil
         periodicTimer?.invalidate()
         periodicTimer = nil
+
+        if clearAvailableState {
+            switch state {
+            case .available, .failed:
+                state = .idle
+            case .idle, .downloading, .installing:
+                break
+            }
+        }
     }
 
     func checkForUpdates() async {
+        guard isAutomaticChecksEnabled, !Task.isCancelled else { return }
+
         // Don't clobber an active download/install.
         switch state {
         case .downloading, .installing:
@@ -89,6 +112,7 @@ final class UpdateManager: ObservableObject {
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
+            guard isAutomaticChecksEnabled, !Task.isCancelled else { return }
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
                 return
             }
